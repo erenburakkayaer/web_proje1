@@ -6,9 +6,10 @@ require_once __DIR__ . '/../auth.php';
 $method = $_SERVER['REQUEST_METHOD'] ?? 'GET';
 
 try {
-    $admin = require_admin();
+    $admin = require_staff();
     $adminId = (int)$admin['id'];
-    $adminRole = (string)($admin['role'] ?? 'admin');
+    $adminRole = (string)($admin['role'] ?? 'user');
+    $adminLevel = role_level($adminRole);
 
     if ($method === 'GET') {
         json_response([
@@ -20,25 +21,42 @@ try {
     }
 
     if ($method === 'POST') {
+        if ($adminLevel < 3) {
+            json_response(['success' => false, 'message' => 'Denetmen (Moderator) rolü yalnızca görüntüleme yetkisine sahiptir, değişiklik yapamaz.'], 403);
+        }
+
         $data = read_json_body();
         $action = trim((string)($data['action'] ?? ''));
         $targetId = (int)($data['user_id'] ?? $data['userId'] ?? 0);
 
         if ($action === 'update') {
-            $role = trim((string)($data['role'] ?? ''));
-            $plan = trim((string)($data['plan_tier'] ?? $data['plan'] ?? ''));
-
             $targetUser = getUserById($targetId);
             if ($targetId <= 0 || $targetUser === null) {
                 json_response(['success' => false, 'message' => 'Kullanıcı bulunamadı.'], 404);
             }
 
-            if (!in_array($role, ['root', 'admin', 'user'], true)) {
+            $currentRole = (string)($targetUser['role'] ?? 'user');
+            $role = trim((string)($data['role'] ?? ''));
+            if ($role === '') {
+                $role = $currentRole;
+            }
+            $plan = trim((string)($data['plan_tier'] ?? $data['plan'] ?? ''));
+
+            if (!in_array($role, ['root', 'admin', 'moderator', 'user'], true)) {
                 json_response(['success' => false, 'message' => 'Geçersiz rol seçimi.'], 400);
             }
 
             if (!in_array($plan, ['free', 'pro', 'business'], true)) {
                 json_response(['success' => false, 'message' => 'Geçersiz plan seçimi.'], 400);
+            }
+
+            if ($targetId === $adminId && $role !== $adminRole) {
+                json_response(['success' => false, 'message' => 'Kendi yöneticilik yetkinizi kaldıramazsınız.'], 400);
+            }
+
+            // Hiyerarşi Kuralı: Alt veya eşit seviyedeki yönetici üst/eşit seviyeye müdahale edemez
+            if ($targetId !== $adminId && $adminLevel <= role_level($currentRole)) {
+                json_response(['success' => false, 'message' => 'Kendi seviyenizdeki veya üst seviyedeki bir yetkili üzerinde işlem yapamazsınız.'], 403);
             }
 
             // Root rolü yalnızca mevcut root hesabında kalabilir; başkasına atanamaz.
@@ -47,13 +65,8 @@ try {
             }
 
             // Yetki Sınırı: Rol atama/değiştirme yalnızca Root Admin tarafından yapılabilir
-            $currentRole = (string)($targetUser['role'] ?? 'user');
             if ($role !== $currentRole && $adminRole !== 'root') {
                 json_response(['success' => false, 'message' => 'Kullanıcı rolünü değiştirme yetkisi yalnızca Üst Yöneticiye (Root) aittir.'], 403);
-            }
-
-            if ($targetId === $adminId && $role !== $adminRole) {
-                json_response(['success' => false, 'message' => 'Kendi yöneticilik yetkinizi kaldıramazsınız.'], 400);
             }
 
             updateAdminUserFields($targetId, $role, $plan);

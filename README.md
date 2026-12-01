@@ -8,16 +8,18 @@ Araç sahiplerinin araçlarının ön veya arka camına yapıştırdıkları QR 
 
 ---
 
-## İnceleme ve Test Hesapları
+## İnceleme ve Test Hesapları (4 Farklı Yetki Seviyesi)
 
-Hocanın incelemesi için sistemde 4 farklı erişim düzeyine ait hazır test hesapları tanımlanmıştır:
+Hocanın incelemesi için sistemde yukarıdan aşağıya 4 farklı yetki seviyesine ait 4 ayrı test hesabı tanımlanmıştır:
 
-| Erişim Düzeyi / Rol | E-posta | Şifre | Yetki Sınırları ve İnceleme Kapsamı |
-|---|---|---|---|
-| **Root Admin (Üst Yönetici)** | `root@66vizite.com` | `123456` | Admin paneline (`admin.html`) tam erişim. İstatistikler, kullanıcı listesi, kullanıcı planı değiştirme, **kullanıcı rolü atama (admin/user)** ve **kullanıcı silme**. |
-| **Admin (Sistem Yöneticisi)** | `admin@66vizite.com` | `123456` | Admin paneline (`admin.html`) kısıtlı erişim. İstatistikleri görme, kullanıcı listeleme ve **üyelik planı güncelleme**. Güvenlik gereği *kullanıcı silemez* ve *rol değiştiremez*. |
-| **Kullanıcı / Üye (user)** | `demo@66vizite.com` | `123456` | Kullanıcı paneli (`dashboard.html`). Profil düzenleme, şifre değiştirme, araç ekleme/düzenleme/silme, QR kod üretme, indirme ve yazdırma. Admin sayfasına erişemez (otomatik yönlendirilir). |
-| **Misafir (Ziyaretçi)** | *(Hesap gerekmez)* | *(Gerekmez)* | Oturumsuz gezinme: Tanıtım sayfası (`index.html`), nasıl çalışır, fiyatlandırma ve örnek taranan QR kartı: [`qr.html?token=3e101283b75a5b14d0cf7c47d53ed242af735fb23aaed80b6b1d9709c226c6e2`](http://localhost:8000/qr.html?token=3e101283b75a5b14d0cf7c47d53ed242af735fb23aaed80b6b1d9709c226c6e2). Panellere doğrudan erişemez. |
+| Seviye | Rol | E-posta | Şifre | Yapabildiği ve Yapamadığı İşlemler |
+|---|---|---|---|---|
+| **Seviye 4** | **Root (Üst Yönetici)** | `root@66vizite.com` | `123456` | Admin paneline (`admin.html`) tam erişim. İstatistikler, kullanıcı listesi, plan değiştirme, **kullanıcı rolü atama (`user`/`moderator`/`admin`)** ve **kullanıcı silme**. |
+| **Seviye 3** | **Admin (Sistem Yöneticisi)** | `admin@66vizite.com` | `123456` | Admin paneline erişim. İstatistikleri görme, kullanıcı listeleme ve yalnızca alt seviyedekilerin (`moderator`/`user`) **üyelik planını güncelleme**. *Rol değiştiremez, kullanıcı silemez, üst/eşit yetkiye müdahale edemez (403).* |
+| **Seviye 2** | **Moderator (Denetmen)** | `moderator@66vizite.com` | `123456` | Admin paneline **salt-okunur (görüntüleme)** erişimi. Sistem istatistiklerini ve kullanıcı listesini inceler. *Plan güncelleyemez, rol değiştiremez ve kullanıcı silemez (403).* |
+| **Seviye 1** | **User (Standart Üye)** | `demo@66vizite.com` | `123456` | Yalnızca kendi kullanıcı paneline (`dashboard.html`) erişir; kendi profilini, araçlarını ve QR kodlarını yönetir. *Admin paneline ve yönetim API'lerine erişemez (403).* |
+
+*(Ayrıca giriş yapmamış ziyaretçiler de taranan QR kartını [`qr.html?token=3e101283b75a5b14d0cf7c47d53ed242af735fb23aaed80b6b1d9709c226c6e2`](http://localhost:8000/qr.html?token=3e101283b75a5b14d0cf7c47d53ed242af735fb23aaed80b6b1d9709c226c6e2) üzerinden açıp arama/WhatsApp/SMS ile araç sahibine ulaşabilir.)*
 
 ---
 

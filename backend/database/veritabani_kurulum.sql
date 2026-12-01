@@ -29,6 +29,8 @@ INSERT IGNORE INTO users (id, full_name, email, password_hash, salt, phone_numbe
 -- @@SPLIT@@
 INSERT IGNORE INTO users (id, full_name, email, password_hash, salt, phone_number, occupation, role, plan_tier, created_at, updated_at) VALUES ('33', 'Root Yönetici', 'root@66vizite.com', '$2y$10$Q/1nB3EVkONxYpGHsZZDTe0r8ngdtD6ywjUFdKpsGdS6fkj0yg2jS', '', NULL, NULL, 'root', 'pro', '2026-11-07 12:40:44', '2026-11-07 12:40:44');
 -- @@SPLIT@@
+INSERT IGNORE INTO users (id, full_name, email, password_hash, salt, phone_number, occupation, role, plan_tier, created_at, updated_at) VALUES ('36', 'Denetmen Yönetici', 'moderator@66vizite.com', '$2y$10$fI5eqdLk6OjLN9YhnvyFpOI2bZ9ZE1fNb56H/t163H0h4T9bikfNa', '', '+905550000003', 'Denetmen', 'moderator', 'pro', '2026-11-26 12:00:00', '2026-11-26 12:00:00');
+-- @@SPLIT@@
 INSERT IGNORE INTO users (id, full_name, email, password_hash, salt, phone_number, occupation, role, plan_tier, created_at, updated_at) VALUES ('34', 'Test_hesabı', 'test_user@gmail.com', '$2y$10$/c4qEC0pGmgoe19QDbjNceBgt1aDwveR8aGRYY5Fn4c7408lL6rAi', '9d192c88dc36cbf5c57fe9711504f22d', NULL, NULL, 'user', 'free', '2026-11-07 12:58:50', '2026-11-07 13:00:03');
 -- @@SPLIT@@
 INSERT IGNORE INTO users (id, full_name, email, password_hash, salt, phone_number, occupation, role, plan_tier, created_at, updated_at) VALUES ('35', 'Enes Çakır', 'test@gmail.com', '$2y$10$8MzXPleQ930V9yQXsw8m1uZ4Js/49lJF8cQH4MeKGwxuqVa2z9Dia', '17ccf9196884840c5326f7e9d82090c3', '+905526566085', 'Emekli', 'user', 'pro', '2026-11-26 11:51:41', '2026-11-26 11:57:48');

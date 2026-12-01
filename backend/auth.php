@@ -54,10 +54,26 @@ function require_user(): array {
     return $user;
 }
 
+function role_level(string $role): int {
+    return match ($role) {
+        'root' => 4,
+        'admin' => 3,
+        'moderator' => 2,
+        default => 1,
+    };
+}
+
+function require_staff(): array {
+    $user = require_user();
+    if (role_level((string)($user['role'] ?? 'user')) < 2) {
+        json_response(['success' => false, 'message' => 'Bu işlem için en az denetmen (moderator) yetkisi gereklidir.'], 403);
+    }
+    return $user;
+}
+
 function require_admin(): array {
     $user = require_user();
-    $role = $user['role'] ?? 'user';
-    if ($role !== 'admin' && $role !== 'root') {
+    if (role_level((string)($user['role'] ?? 'user')) < 3) {
         json_response(['success' => false, 'message' => 'Bu işlem için yönetici yetkisi gereklidir.'], 403);
     }
     return $user;

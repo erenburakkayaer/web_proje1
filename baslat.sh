@@ -31,15 +31,93 @@ PROJECT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 info() { printf '%s\n' "$*"; }
 err()  { printf '%s\n' "$*" >&2; }
 
-need_docker() {
-    if ! command -v docker >/dev/null 2>&1; then
-        err "[HATA] Docker bulunamadi! Kurulum: https://docs.docker.com/get-docker/"
+LOCAL_DIR="/tmp/66vizite_local"
+LOCAL_MYSQL_PORT="3307"
+
+find_local_php() {
+    if command -v php >/dev/null 2>&1; then command -v php; return 0; fi
+    local p
+    p="$(ls -d /Applications/Local.app/Contents/Resources/extraResources/lightning-services/php-*/bin/darwin-*/bin/php 2>/dev/null | tail -n1 || true)"
+    [ -n "$p" ] && { printf '%s\n' "$p"; return 0; }
+    return 1
+}
+
+find_local_mysql_base() {
+    local d
+    d="$(ls -d /Applications/Local.app/Contents/Resources/extraResources/lightning-services/mysql-*/bin/darwin-* 2>/dev/null | tail -n1 || true)"
+    [ -n "$d" ] && { printf '%s\n' "$d"; return 0; }
+    return 1
+}
+
+docker_available() {
+    command -v docker >/dev/null 2>&1 && docker info >/dev/null 2>&1
+}
+
+stop_local() {
+    local stopped=0 pid
+    for pidf in "$LOCAL_DIR/php.pid" "$LOCAL_DIR/mysql.pid"; do
+        if [ -f "$pidf" ]; then
+            pid="$(cat "$pidf" 2>/dev/null || true)"
+            if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+                kill "$pid" 2>/dev/null || true
+                stopped=1
+            fi
+            rm -f "$pidf"
+        fi
+    done
+    rm -f "$LOCAL_DIR/mysql.sock"
+    return "$stopped"
+}
+
+start_local() {
+    local php_bin mysql_base
+    php_bin="$(find_local_php || true)"
+    mysql_base="$(find_local_mysql_base || true)"
+    if [ -z "$php_bin" ] || [ -z "$mysql_base" ]; then
+        err "[HATA] Docker calismiyor ve yerel PHP/MySQL bulunamadi. Lutfen Docker Desktop'i acin."
         exit 1
     fi
-    if ! docker info >/dev/null 2>&1; then
-        err "[HATA] Docker'a erisilemiyor. Docker acik mi, izniniz var mi? (sudo gerekiyorsa grubunuzu kontrol edin)"
-        exit 1
+
+    stop_local || true
+    mkdir -p "$LOCAL_DIR"
+    if [ ! -d "$LOCAL_DIR/data/mysql" ]; then
+        info "[1/3] Yerel MySQL veri dizini hazirlaniyor..."
+        rm -rf "$LOCAL_DIR/data" && mkdir -p "$LOCAL_DIR/data"
+        "$mysql_base/bin/mysqld" --no-defaults --initialize-insecure --datadir="$LOCAL_DIR/data" --basedir="$mysql_base" >/dev/null 2>&1
     fi
+
+    info "[1/3] Yerel MySQL 8 baslatiliyor (port: $LOCAL_MYSQL_PORT)..."
+    "$mysql_base/bin/mysqld" --no-defaults --datadir="$LOCAL_DIR/data" --basedir="$mysql_base" \
+        --port="$LOCAL_MYSQL_PORT" --bind-address=127.0.0.1 \
+        --socket="$LOCAL_DIR/mysql.sock" --pid-file="$LOCAL_DIR/mysql.pid" \
+        --log-error="$LOCAL_DIR/mysql.err" >/dev/null 2>&1 &
+
+    for _ in $(seq 1 30); do
+        if "$mysql_base/bin/mysqladmin" --no-defaults -h 127.0.0.1 -P "$LOCAL_MYSQL_PORT" -u root ping --silent 2>/dev/null; then
+            break
+        fi
+        sleep 0.5
+    done
+
+    info "[2/3] Veritabani semasi, sakli yordamlar ve tetikleyiciler yukleniyor..."
+    DB_HOST=127.0.0.1 DB_PORT="$LOCAL_MYSQL_PORT" "$php_bin" "$PROJECT_DIR/backend/database/kurulum.php" >/dev/null
+
+    LAN_IP="$(ipconfig getifaddr en0 2>/dev/null || hostname -I 2>/dev/null | awk '{print $1}' || true)"
+    info "[3/3] PHP sunucusu baslatiliyor (port: $PORT)..."
+    (cd "$PROJECT_DIR" && LAN_IP="$LAN_IP" DB_HOST=127.0.0.1 DB_PORT="$LOCAL_MYSQL_PORT" \
+        nohup "$php_bin" -S "0.0.0.0:${PORT}" -t frontend backend/router.php >"$LOCAL_DIR/web.log" 2>&1 & echo $! >"$LOCAL_DIR/php.pid")
+    sleep 0.8
+
+    echo
+    echo "=================================================="
+    echo "   66 Vizite sunucusu hazir! (Yerel PHP + MySQL 8)"
+    echo "=================================================="
+    echo "   Yerel : http://localhost:${PORT}"
+    [ -n "$LAN_IP" ] && echo "   Ag    : http://${LAN_IP}:${PORT}  (telefon erisimi icin)"
+    echo ""
+    echo "   Durdurmak icin : ./baslat.sh dur"
+    echo "   Loglar icin    : ./baslat.sh log"
+    echo "=================================================="
 }
 
 container_running() {
@@ -48,6 +126,12 @@ container_running() {
 
 stop_server() {
     local found=0 cid cname
+
+    if ! docker_available; then
+        stop_local || found=1
+        info "Yerel sunucu ve MySQL kapatildi."
+        return 0
+    fi
 
     for cname in "$NAME" "$DB_CONTAINER"; do
         if docker ps -a --format '{{.Names}}' 2>/dev/null | grep -qx "$cname"; then
@@ -87,7 +171,10 @@ wait_for_mysql() {
 }
 
 start_server() {
-    need_docker
+    if ! docker_available; then
+        start_local
+        return 0
+    fi
     stop_server
 
     info "--------------------------------------------------"
@@ -180,6 +267,15 @@ start_server() {
 }
 
 show_status() {
+    if ! docker_available; then
+        if [ -f "$LOCAL_DIR/php.pid" ] && kill -0 "$(cat "$LOCAL_DIR/php.pid" 2>/dev/null)" 2>/dev/null; then
+            info "[DURUM] Sunucu CALISIYOR (Yerel PHP + MySQL 8, port: $PORT)"
+            info "[DURUM] Adres: http://localhost:${PORT}"
+        else
+            info "[DURUM] Sunucu KAPALI. Baslatmak icin: ./baslat.sh"
+        fi
+        return 0
+    fi
     if container_running; then
         info "[DURUM] Sunucu CALISIYOR (konteyner: $NAME, port: $PORT)"
         info "[DURUM] Veritabani: $DB_CONTAINER (MySQL $DB_IMAGE)"
@@ -191,6 +287,10 @@ show_status() {
 }
 
 follow_logs() {
+    if ! docker_available; then
+        [ -f "$LOCAL_DIR/web.log" ] && tail -f "$LOCAL_DIR/web.log" || err "[HATA] Log dosyasi yok."
+        return 0
+    fi
     if ! container_running; then
         err "[HATA] Sunucu calismiyor. Once: ./baslat.sh"
         exit 1

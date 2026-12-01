@@ -11,14 +11,14 @@ CREATE TABLE IF NOT EXISTS users (
     salt VARCHAR(64) NOT NULL DEFAULT '',
     phone_number VARCHAR(20) DEFAULT NULL,
     occupation VARCHAR(100) DEFAULT NULL,
-    role ENUM('root', 'admin', 'user') NOT NULL DEFAULT 'user',
+    role ENUM('root', 'admin', 'moderator', 'user') NOT NULL DEFAULT 'user',
     plan_tier ENUM('free', 'pro', 'business') NOT NULL DEFAULT 'free',
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- @@SPLIT@@
-ALTER TABLE users MODIFY role ENUM('root', 'admin', 'user') NOT NULL DEFAULT 'user';
+ALTER TABLE users MODIFY role ENUM('root', 'admin', 'moderator', 'user') NOT NULL DEFAULT 'user';
 
 -- @@SPLIT@@
 CREATE TABLE IF NOT EXISTS vehicles (

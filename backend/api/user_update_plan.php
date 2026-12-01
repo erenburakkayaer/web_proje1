@@ -11,9 +11,10 @@ try {
     $user = require_user();
     $data = read_json_body();
 
+    $userRole = (string)($user['role'] ?? 'user');
     $targetUserId = (int)$user['id'];
     $requestedId = (int)($data['user_id'] ?? $data['userId'] ?? 0);
-    if ($requestedId > 0 && ($user['role'] ?? 'user') === 'admin') {
+    if ($requestedId > 0 && $requestedId !== $targetUserId && role_level($userRole) >= 3) {
         $targetUserId = $requestedId;
     }
 
@@ -26,6 +27,10 @@ try {
     $targetUser = getUserById($targetUserId);
     if ($targetUser === null) {
         json_response(['success' => false, 'message' => 'Kullanıcı bulunamadı.'], 404);
+    }
+
+    if ($targetUserId !== (int)$user['id'] && role_level($userRole) <= role_level((string)($targetUser['role'] ?? 'user'))) {
+        json_response(['success' => false, 'message' => 'Kendi seviyenizdeki veya üst seviyedeki bir yetkili üzerinde işlem yapamazsınız.'], 403);
     }
 
     $previousPlan = (string)($targetUser['plan_tier'] ?? 'free');

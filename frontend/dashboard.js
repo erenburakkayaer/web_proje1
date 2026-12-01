@@ -61,7 +61,7 @@ if (!user || !user.id) {
   window.location.replace('index.html');
 }
 
-if (user && (user.role === 'admin' || user.role === 'root')) {
+if (user && ['moderator', 'admin', 'root'].includes(user.role)) {
   const adminNav = document.getElementById('adminNavLink');
   if (adminNav) adminNav.style.display = 'inline-block';
 }
@@ -75,7 +75,7 @@ function updatePlanBadge(plan, role) {
   if (!profilePlan) return;
   const currentRole = String(role || user?.role || JSON.parse(localStorage.getItem('user') || '{}').role || '').toLowerCase();
 
-  profilePlan.classList.remove('is-pro', 'is-root', 'is-admin');
+  profilePlan.classList.remove('is-pro', 'is-root', 'is-admin', 'is-moderator');
 
   if (currentRole === 'root') {
     profilePlan.textContent = 'Root';
@@ -85,6 +85,11 @@ function updatePlanBadge(plan, role) {
   if (currentRole === 'admin') {
     profilePlan.textContent = 'Admin';
     profilePlan.classList.add('is-admin');
+    return;
+  }
+  if (currentRole === 'moderator') {
+    profilePlan.textContent = 'Moderator';
+    profilePlan.classList.add('is-moderator');
     return;
   }
 
@@ -208,7 +213,7 @@ async function fetchDashboard() {
         updatePlanBadge(data.user.plan_tier || 'free', data.user.role);
         updateProfileAvatar(data.user.full_name || data.user.email);
         if (userInfo) userInfo.textContent = data.user.full_name || data.user.email || '';
-        if (data.user.role === 'admin' || data.user.role === 'root') {
+        if (['moderator', 'admin', 'root'].includes(data.user.role)) {
           const adminNav = document.getElementById('adminNavLink');
           if (adminNav) adminNav.style.display = 'inline-block';
         }

@@ -14,7 +14,7 @@ if (!user || !user.id) {
 }
 
 const currentRole = user.role || 'user';
-if (currentRole !== 'admin' && currentRole !== 'root') {
+if (!['moderator', 'admin', 'root'].includes(currentRole)) {
   alert('Bu sayfaya erişim yetkiniz yok.');
   window.location.replace('dashboard.html');
 }
@@ -63,6 +63,13 @@ function setStats(stats) {
   if (countLabel && stats.userCount !== undefined) countLabel.textContent = stats.userCount;
 }
 
+function roleLevel(role) {
+  if (role === 'root') return 4;
+  if (role === 'admin') return 3;
+  if (role === 'moderator') return 2;
+  return 1;
+}
+
 function updateRoleBanner(role) {
   const badge = document.getElementById('adminRoleBadge');
   const notice = document.getElementById('adminRoleNotice');
@@ -70,24 +77,32 @@ function updateRoleBanner(role) {
   if (badge) {
     badge.style.display = 'inline-block';
     if (role === 'root') {
-      badge.textContent = 'Üst Yönetici (Root)';
+      badge.textContent = 'Seviye 4 · Üst Yönetici (Root)';
       badge.style.background = 'rgba(223, 177, 95, 0.2)';
       badge.style.color = '#dfb15f';
       badge.style.border = '1px solid rgba(223, 177, 95, 0.4)';
-    } else {
-      badge.textContent = 'Sistem Yöneticisi (Admin)';
+    } else if (role === 'admin') {
+      badge.textContent = 'Seviye 3 · Sistem Yöneticisi (Admin)';
       badge.style.background = 'rgba(59, 130, 246, 0.15)';
       badge.style.color = '#93c5fd';
       badge.style.border = '1px solid rgba(59, 130, 246, 0.3)';
+    } else {
+      badge.textContent = 'Seviye 2 · Denetmen (Moderator)';
+      badge.style.background = 'rgba(16, 185, 129, 0.15)';
+      badge.style.color = '#6ee7b7';
+      badge.style.border = '1px solid rgba(16, 185, 129, 0.35)';
     }
   }
 
   if (notice) {
     if (role === 'root') {
       notice.style.display = 'none';
+    } else if (role === 'admin') {
+      notice.style.display = 'block';
+      notice.textContent = 'Bilgilendirme: "Sistem Yöneticisi (Seviye 3)" yetkisiyle oturum açtınız. Alt seviye kullanıcıların (moderator/user) paket planlarını güncelleyebilirsiniz. Rol atama ve kullanıcı silme yalnızca "Üst Yönetici (Root)" rolüne aittir.';
     } else {
       notice.style.display = 'block';
-      notice.textContent = 'Bilgilendirme: "Sistem Yöneticisi" yetkisiyle oturum açtınız. Kullanıcıların üyelik planlarını güncelleyebilirsiniz. Rol atama ve kullanıcı silme yetkisi yalnızca "Üst Yönetici (Root)" rolüne aittir.';
+      notice.textContent = 'Bilgilendirme: "Denetmen / Moderator (Seviye 2)" yetkisiyle oturum açtınız. Sistem istatistiklerini ve kullanıcı listesini yalnızca görüntüleyebilirsiniz; hiçbir hesap üzerinde değişiklik yapamazsınız.';
     }
   }
 }
@@ -98,9 +113,11 @@ function buildUserRow(u) {
   const role = u.role || 'user';
   const plan = u.plan_tier || 'free';
   const isRoot = activeAdminRole === 'root';
+  const isModerator = activeAdminRole === 'moderator';
+  const canManageTarget = !self && roleLevel(activeAdminRole) > roleLevel(role);
 
-  // Root rolü atanamaz; yeni yöneticiler yalnızca "admin" olarak oluşturulur.
-  const roleOptions = ['user', 'admin']
+  // Root rolü atanamaz; roller user, moderator ve admin olarak atanabilir.
+  const roleOptions = ['user', 'moderator', 'admin']
     .map(r => `<option value="${r}" ${r === role ? 'selected' : ''}>${r}</option>`)
     .join('');
   const planOptions = ['free', 'pro', 'business']
@@ -110,20 +127,24 @@ function buildUserRow(u) {
   let roleCell = '';
   if (self) {
     roleCell = `<strong>${escapeHtml(role)}</strong>`;
-  } else if (isRoot) {
+  } else if (isRoot && canManageTarget) {
     roleCell = `<select data-field="role" data-user="${uid}">${roleOptions}</select>`;
   } else {
     roleCell = `<span style="color:var(--muted);">${escapeHtml(role)}</span>
                 <input type="hidden" data-field="role" data-user="${uid}" value="${escapeHtml(role)}">`;
   }
 
-  const planCell = self
+  const planCell = (self || isModerator || !canManageTarget)
     ? `<span>${escapeHtml(plan)}</span>`
     : `<select data-field="plan" data-user="${uid}">${planOptions}</select>`;
 
   let actions = '';
   if (self) {
     actions = '<span style="color: var(--muted); font-size: 0.82rem;">(Siz)</span>';
+  } else if (isModerator) {
+    actions = '<span style="color: var(--muted); font-size: 0.82rem;">Salt Okunur</span>';
+  } else if (!canManageTarget) {
+    actions = '<span style="color: var(--muted); font-size: 0.82rem;">Üst / Eşit Yetki</span>';
   } else if (isRoot) {
     actions = `<div class="row-actions">
         <button class="btn btn-primary btn-sm" data-action="update" data-user="${uid}">Kaydet</button>
@@ -217,7 +238,7 @@ usersList.addEventListener('click', async (e) => {
       alert('Sunucuya ulaşılamadı.');
     }
   } else if (action === 'update') {
-    const roleSel = usersList.querySelector(`select[data-field="role"][data-user="${uid}"]`);
+    const roleSel = usersList.querySelector(`[data-field="role"][data-user="${uid}"]`);
     const planSel = usersList.querySelector(`select[data-field="plan"][data-user="${uid}"]`);
     try {
       const res = await fetch('/api/admin/users', {
