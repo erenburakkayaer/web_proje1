@@ -63,13 +63,13 @@ INSERT IGNORE INTO vehicles (id, user_id, plate_number, brand_model, color, owne
 -- @@SPLIT@@
 -- qr_codes (13 satır)
 -- @@SPLIT@@
-INSERT IGNORE INTO qr_codes (id, vehicle_id, qr_token, is_active, scan_count, purchase_id, call_number, auto_message, created_at) VALUES ('1', '1', 'bdf3c25fe9edf0c91f9bbbea3c4bda955d07f4f23d405c626e3d024286cd37e1', '1', '0', '1', NULL, NULL, '2026-11-04 21:38:57');
+INSERT IGNORE INTO qr_codes (id, vehicle_id, qr_token, is_active, scan_count, purchase_id, call_number, auto_message, created_at) VALUES ('1', '5', 'bdf3c25fe9edf0c91f9bbbea3c4bda955d07f4f23d405c626e3d024286cd37e1', '1', '0', '1', NULL, NULL, '2026-11-04 21:38:57');
 -- @@SPLIT@@
-INSERT IGNORE INTO qr_codes (id, vehicle_id, qr_token, is_active, scan_count, purchase_id, call_number, auto_message, created_at) VALUES ('3', '7', '4bd65c033526d6a1d8a1a59fbde36b551053a6d6d3d9c92e81cdaa6abd56bc26', '1', '1', NULL, '+905336127253', 'Merhaba, aracınız hatalı park veya engelleme nedeniyle bir sorun oluştu. Lütfen aracınızı hareket ettirir misiniz. Teşekkürler.', '2026-11-04 22:40:16');
+INSERT IGNORE INTO qr_codes (id, vehicle_id, qr_token, is_active, scan_count, purchase_id, call_number, auto_message, created_at) VALUES ('3', '35', '4bd65c033526d6a1d8a1a59fbde36b551053a6d6d3d9c92e81cdaa6abd56bc26', '1', '1', NULL, '+905336127253', 'Merhaba, aracınız hatalı park veya engelleme nedeniyle bir sorun oluştu. Lütfen aracınızı hareket ettirir misiniz. Teşekkürler.', '2026-11-04 22:40:16');
 -- @@SPLIT@@
-INSERT IGNORE INTO qr_codes (id, vehicle_id, qr_token, is_active, scan_count, purchase_id, call_number, auto_message, created_at) VALUES ('4', '8', '979a568f4b731e5efc074494532d349b1cdfddba56f5c4237bcc13bccfde9471', '1', '1', NULL, '+905356527253', 'Merhaba, aracınız hatalı park veya engelleme nedeniyle bir sorun oluştu. Lütfen aracınızı hareket ettirir misiniz. Teşekkürler.', '2026-11-04 22:43:57');
+INSERT IGNORE INTO qr_codes (id, vehicle_id, qr_token, is_active, scan_count, purchase_id, call_number, auto_message, created_at) VALUES ('4', '36', '979a568f4b731e5efc074494532d349b1cdfddba56f5c4237bcc13bccfde9471', '1', '1', NULL, '+905356527253', 'Merhaba, aracınız hatalı park veya engelleme nedeniyle bir sorun oluştu. Lütfen aracınızı hareket ettirir misiniz. Teşekkürler.', '2026-11-04 22:43:57');
 -- @@SPLIT@@
-INSERT IGNORE INTO qr_codes (id, vehicle_id, qr_token, is_active, scan_count, purchase_id, call_number, auto_message, created_at) VALUES ('5', '8', '2d2fc866c11c622ca9eb8a01da16da818ef9f977e2a4b0b2c67f3544cf58277d', '1', '0', NULL, '+905336127253', 'Merhaba, aracınız hatalı park veya engelleme nedeniyle bir sorun oluştu. Lütfen aracınızı hareket ettirir misiniz. Teşekkürler.', '2026-11-05 06:40:20');
+INSERT IGNORE INTO qr_codes (id, vehicle_id, qr_token, is_active, scan_count, purchase_id, call_number, auto_message, created_at) VALUES ('5', '37', '2d2fc866c11c622ca9eb8a01da16da818ef9f977e2a4b0b2c67f3544cf58277d', '1', '0', NULL, '+905336127253', 'Merhaba, aracınız hatalı park veya engelleme nedeniyle bir sorun oluştu. Lütfen aracınızı hareket ettirir misiniz. Teşekkürler.', '2026-11-05 06:40:20');
 -- @@SPLIT@@
 INSERT IGNORE INTO qr_codes (id, vehicle_id, qr_token, is_active, scan_count, purchase_id, call_number, auto_message, created_at) VALUES ('7', '10', '3e101283b75a5b14d0cf7c47d53ed242af735fb23aaed80b6b1d9709c226c6e2', '1', '0', NULL, '+905551234567', 'Test mesajı', '2026-11-05 06:54:41');
 -- @@SPLIT@@

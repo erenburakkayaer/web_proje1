@@ -8,6 +8,14 @@ Araç sahiplerinin araçlarının ön veya arka camına yapıştırdıkları QR 
 
 ---
 
+## Final Teslim Dosyaları
+
+- **Final raporu:** `Grup05_66Vizite_Final_Raporu.docx` — hocanın final rapor kurallarına göre hazırlanmıştır (otomatik içindekiler, ayrı şekil/tablo listeleri, Simge ve Kısaltmalar, ER diyagramı, saklı yordam/tetikleyici anlatımı, üstten alta 4 seviyeli yetki tablosu, IEEE kaynakça).
+- **Final sunumu:** `Grup05_66Vizite_Final_Sunumu.pptx` — 8 slayt; 4. slaytta başlıkta grup üyeleri, solda sayfa geçişi GIF'i, sağda PHP/JavaScript/MySQL/HTML-CSS simgeleri yer alır.
+- `Grup05_66Vizite_Vize_Raporu.docx/pdf` yalnızca vize aşamasının geçmiş teslimidir; final değerlendirmede final raporu esas alınmalıdır.
+
+---
+
 ## İnceleme ve Test Hesapları (4 Farklı Yetki Seviyesi)
 
 Hocanın incelemesi için sistemde yukarıdan aşağıya 4 farklı yetki seviyesine ait 4 ayrı test hesabı tanımlanmıştır:
@@ -16,7 +24,7 @@ Hocanın incelemesi için sistemde yukarıdan aşağıya 4 farklı yetki seviyes
 |---|---|---|---|---|
 | **Seviye 4** | **Root (Üst Yönetici)** | `root@66vizite.com` | `123456` | Admin paneline (`admin.html`) tam erişim. İstatistikler, kullanıcı listesi, plan değiştirme, **kullanıcı rolü atama (`user`/`moderator`/`admin`)** ve **kullanıcı silme**. |
 | **Seviye 3** | **Admin (Sistem Yöneticisi)** | `admin@66vizite.com` | `123456` | Admin paneline erişim. İstatistikleri görme, kullanıcı listeleme ve yalnızca alt seviyedekilerin (`moderator`/`user`) **üyelik planını güncelleme**. *Rol değiştiremez, kullanıcı silemez, üst/eşit yetkiye müdahale edemez (403).* |
-| **Seviye 2** | **Moderator (Denetmen)** | `moderator@66vizite.com` | `123456` | Admin paneline **salt-okunur (görüntüleme)** erişimi. Sistem istatistiklerini ve kullanıcı listesini inceler. *Plan güncelleyemez, rol değiştiremez ve kullanıcı silemez (403).* |
+| **Seviye 2** | **Moderator (Denetmen)** | `moderator@66vizite.com` | `123456` | Admin paneline **salt-okunur (görüntüleme)** erişimi. Sistem istatistiklerini ve kullanıcı listesini inceler. *Başkasının planını güncelleyemez, rol değiştiremez ve kullanıcı silemez (403); yalnızca kendi planını yükseltebilir.* |
 | **Seviye 1** | **User (Standart Üye)** | `demo@66vizite.com` | `123456` | Yalnızca kendi kullanıcı paneline (`dashboard.html`) erişir; kendi profilini, araçlarını ve QR kodlarını yönetir. *Admin paneline ve yönetim API'lerine erişemez (403).* |
 
 *(Ayrıca giriş yapmamış ziyaretçiler de taranan QR kartını [`qr.html?token=3e101283b75a5b14d0cf7c47d53ed242af735fb23aaed80b6b1d9709c226c6e2`](http://localhost:8000/qr.html?token=3e101283b75a5b14d0cf7c47d53ed242af735fb23aaed80b6b1d9709c226c6e2) üzerinden açıp arama/WhatsApp/SMS ile araç sahibine ulaşabilir.)*
